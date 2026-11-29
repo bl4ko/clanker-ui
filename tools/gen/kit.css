@@ -955,6 +955,8 @@
     scrollbar-width: none;
   }
   :is([data-slot="field"]:where(:is(:not([data-orientation]), [data-orientation="vertical"])) > [data-slot="select"]) > [data-slot="select-trigger"] { width: 100%; }
+  [data-slot="select-trigger"] > [data-slot="select-value"] { display: block; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+  [data-slot="select-trigger"] > [data-slot="select-value"] > svg { display: inline-block; vertical-align: middle; margin-inline-end: calc(var(--spacing) * 1.5); }
   [data-slot="tabs-trigger"] > [data-slot="badge"] {
     min-width: calc(var(--spacing) * 5);
     height: calc(var(--spacing) * 5);

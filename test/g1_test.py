@@ -2321,6 +2321,52 @@ def check_select_late_items(t):
     assert result["records"] < 10 and result["events"] == [], ("no mutation loop and no change event", result)
 
 
+def check_select_value_truncate(t):
+    page = t.page
+    t.section("select")
+    result = page.evaluate(
+        """async () => {
+          const { h, icon } = await import("/clanker-ui.js")
+          const wait = () => new Promise(r => setTimeout(r, 30))
+          const long = "Online workshop: how to quit smoking for good in one afternoon"
+          const select = (id, value, text) => h("div", { "data-slot": "select", "data-name": id, "data-value": value },
+            h("button", { "data-slot": "select-trigger", id }, h("span", { "data-slot": "select-value" }, "Pick one")),
+            h("div", { "data-slot": "select-content" },
+              h("div", { "data-slot": "select-item", "data-value": "a" }, text),
+              h("div", { "data-slot": "select-item", "data-value": "b" }, "Short")))
+          const wrap = h("div", { id: "fx-truncate" }, select("fx-trunc-text", "a", long), select("fx-trunc-icon", "a", [icon("chevron-down"), long]), select("fx-trunc-short", "b", long))
+          wrap.style.width = "240px"
+          for (const trigger of wrap.querySelectorAll("[data-slot=select-trigger]")) trigger.style.width = "100%"
+          document.body.prepend(wrap)
+          await wait()
+          const out = {}
+          for (const id of ["fx-trunc-text", "fx-trunc-icon", "fx-trunc-short"]) {
+            const trigger = document.getElementById(id)
+            const value = trigger.querySelector("[data-slot=select-value]")
+            const cs = getComputedStyle(value)
+            const box = value.getBoundingClientRect()
+            const svg = value.querySelector("svg")
+            const sb = svg?.getBoundingClientRect()
+            out[id] = {
+              ellipsis: cs.textOverflow === "ellipsis" && cs.overflowX === "hidden" && cs.whiteSpace === "nowrap",
+              overflows: value.scrollWidth > value.clientWidth,
+              inside: box.right <= trigger.getBoundingClientRect().right && value.getBoundingClientRect().width > 0,
+              oneLine: box.height < 24,
+              svg: svg ? { width: sb.width, row: Math.abs((sb.top + sb.bottom) / 2 - (box.top + box.bottom) / 2) <= 2, before: sb.right <= box.right && sb.left >= box.left - 1 } : null,
+            }
+          }
+          wrap.remove()
+          return out
+        }"""
+    )
+    for id in ("fx-trunc-text", "fx-trunc-icon"):
+        r = result[id]
+        assert r["ellipsis"] and r["overflows"] and r["inside"] and r["oneLine"], (id, "a long value ends with an ellipsis on one line", result)
+    assert result["fx-trunc-icon"]["svg"] == {"width": 16, "row": True, "before": True}, ("an icon stays in a row before the label", result)
+    short = result["fx-trunc-short"]
+    assert short["inside"] and not short["overflows"], ("a short value is not truncated", result)
+
+
 def check_choice_reenable(t):
     page = t.page
     t.section("checkbox")

@@ -106,5 +106,6 @@ Adapted from [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/
 
 - Conventional Commits: `<type>(<scope>): <subject>` with `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, or `perf`. Short subject; details go in the commit body. A fix for an issue ends the body with `Fixes bl4ko/clanker-ui#<n>`.
 - Sign every commit (`git commit -S`). Unsigned commits cannot merge.
-- GitHub `bl4ko/clanker-ui` is a read-only mirror of `main` and takes no pull requests. The nightly `ci.yml` run on `main` has the full matrix.
+- GitHub `bl4ko/clanker-ui` is a read-only mirror of `main`; only maintainers can open pull requests there.
+- CI on pull requests skips WebKit dark, `--rtl`, `--reduced-motion`, and most of the minified kit; the nightly `ci.yml` run on `main` has the full matrix.
 - Never commit secrets, tokens, private keys, or personal data.

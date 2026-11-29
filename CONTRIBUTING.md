@@ -41,7 +41,7 @@ uv run --no-project --with playwright python -I tools/behavior gate --quick --ba
 - The security rules in [README.md](README.md#security-rules) apply to all kit, demo, and docs code: no `innerHTML`, no `eval`, no inline scripts or styles. `go test` checks them.
 - Each fix has a check that fails when only that fix is removed.
 - A difference from shadcn needs a reason. Match the live behavior of <https://ui.shadcn.com>, or add a narrow `allowed` entry with a short, true reason to the behavior scenario.
-- Commits use [Conventional Commits](https://www.conventionalcommits.org) (`fix(select): ...`) and must be signed (`git commit -S`; GitHub must show "Verified").
+- Commits use [Conventional Commits](https://www.conventionalcommits.org) (`fix(select): ...`) and must be signed (`git commit -S`).
 - A change lands on `main` only when the generator, `go vet`, `go test`, and the secret scan pass; GitHub runs the full browser matrix on `main` every night.
 
 The full reference for the generator, the parity tool, the behavior gate, the test runner, and the docs server is in [DEVELOPMENT.md](DEVELOPMENT.md).

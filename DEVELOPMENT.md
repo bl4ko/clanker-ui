@@ -113,7 +113,7 @@ Behavior:
 
 ## CI
 
-`tools/ci/plan.py` reads the changed files of a pull request and writes the browser matrix. `go`, `gitleaks`, and `ci-result` always run. CI does not run on a push to `main`: the `main` ruleset requires a pull request that is up to date with `main` and green, so the merged commit is the tested commit. `ci-result` passes when every job passed or was skipped.
+`tools/ci/plan.py` reads the changed files of a pull request and writes the browser matrix. `go`, `gitleaks`, and `ci-result` always run. CI does not run on a push to `main`: changes land through the maintainer pipeline (generator, `go vet`, `go test`, secret scan), and the nightly run tests `main` with the full matrix. `ci-result` passes when every job passed or was skipped.
 
 | Change | Browser jobs |
 | --- | --- |
@@ -354,7 +354,7 @@ A `<dialog>` keeps `open` during its exit animation. To find if a popup is visib
 
 ## Release
 
-1. In one pull request: move the `Unreleased` entries of `CHANGELOG.md` to a new section `## X.Y.Z - YYYY-MM-DD`, set `catalogVersion` in `tools/gen/catalog.go` and `version` and the download links in `skills/clanker-ui/SKILL.md` to `X.Y.Z`, and run `go run ./tools/gen dist`.
+1. In one change: move the `Unreleased` entries of `CHANGELOG.md` to a new section `## X.Y.Z - YYYY-MM-DD`, set `catalogVersion` in `tools/gen/catalog.go` and `version` and the download links in `skills/clanker-ui/SKILL.md` to `X.Y.Z`, and run `go run ./tools/gen dist`.
 2. Merge it. Run the full matrix on that commit (`gh workflow run ci.yml --ref main`) and wait until it is green, or use a commit with a green nightly run.
 3. Push a signed tag on that commit: `git tag -s vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
 

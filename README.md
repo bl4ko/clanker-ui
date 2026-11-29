@@ -1760,7 +1760,7 @@ Details of all tools: [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). A pull request can merge only when the required checks `ci-result` and `gitleaks` pass. Report security problems as described in [SECURITY.md](SECURITY.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md). The GitHub repository is a read-only mirror: report bugs and change requests as issues. Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## Credits
 

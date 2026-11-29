@@ -102,10 +102,9 @@ Adapted from [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/
 2. If the README section has no `html` fence, add or update `tools/gen/examples/<component>.html` (minimal markup; known slots and attributes only).
 3. Run `go run ./tools/gen dist` and `go test ./...`. The catalog test checks each example against the parts and attributes.
 
-## Commits and pull requests
+## Commits
 
-- Conventional Commits: `<type>(<scope>): <subject>` with `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, or `perf`. Short subject; details go in the pull request.
+- Conventional Commits: `<type>(<scope>): <subject>` with `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, or `perf`. Short subject; details go in the commit body. A fix for an issue ends the body with `Fixes bl4ko/clanker-ui#<n>`.
 - Sign every commit (`git commit -S`). Unsigned commits cannot merge.
-- Open a pull request into `main`. Required checks: `ci-result` (tests in all engines) and `gitleaks` (secret scan).
-- CI on pull requests skips WebKit dark, `--rtl`, `--reduced-motion`, and most of the minified kit; the nightly run has the full matrix. A pull request runs only the jobs that its changed files need (DEVELOPMENT.md, CI). Add the label `full-ci` when a change touches color, direction, motion, or minify.
+- GitHub `bl4ko/clanker-ui` is a read-only mirror of `main` and takes no pull requests. The nightly `ci.yml` run on `main` has the full matrix.
 - Never commit secrets, tokens, private keys, or personal data.

@@ -1,10 +1,12 @@
 # Contributing
 
+The GitHub repository is a read-only mirror of `main`, and only maintainers can open pull requests. Report a bug or propose a change in an issue.
+
 Thank you for your help. Bug reports with a small page that shows the problem are the most useful. For a difference from shadcn, give the component, the browser, and the shadcn page that shows the correct behavior.
 
 ## Scope until 1.0
 
-Before 1.0 the kit takes no new styles and no new components. Pull requests fix bugs, close shadcn differences, make files smaller, improve the docs, or make the markup stable. Open an issue first for a change that breaks existing markup (a slot, attribute, value, event, or export), with the reason and the upgrade steps.
+Before 1.0 the kit takes no new styles and no new components. Changes fix bugs, close shadcn differences, make files smaller, improve the docs, or make the markup stable. Open an issue first for a change that breaks existing markup (a slot, attribute, value, event, or export), with the reason and the upgrade steps.
 
 ## Setup
 
@@ -40,7 +42,7 @@ uv run --no-project --with playwright python -I tools/behavior gate --quick --ba
 - Each fix has a check that fails when only that fix is removed.
 - A difference from shadcn needs a reason. Match the live behavior of <https://ui.shadcn.com>, or add a narrow `allowed` entry with a short, true reason to the behavior scenario.
 - Commits use [Conventional Commits](https://www.conventionalcommits.org) (`fix(select): ...`) and must be signed (`git commit -S`; GitHub must show "Verified").
-- A pull request can merge only when the required checks `ci-result` and `gitleaks` pass.
+- A change lands on `main` only when the generator, `go vet`, `go test`, and the secret scan pass; GitHub runs the full browser matrix on `main` every night.
 
 The full reference for the generator, the parity tool, the behavior gate, the test runner, and the docs server is in [DEVELOPMENT.md](DEVELOPMENT.md).
 

@@ -10,10 +10,20 @@
     "#tooltip": "Tooltip examples: an icon-sm trigger in the same preview row as default triggers, as in the shadcn examples"
   },
   "control-height-mismatch": {
-    "#spinner": "Spinner showcase: buttons and a badge with spinners side by side"
+    "#spinner": "Spinner showcase: buttons and a badge with spinners side by side",
+    "[data-example=\"button-size\"]": "Docs Button sizes showcase: four size pairs side by side"
   },
   "controls-touching": {
     "#chart-interactive-card": "Interactive chart card header: segmented stat buttons divided by a border"
+  },
+  "overflow-container": {
+    "[data-example=\"model-selector-demo\"]": "Upstream AI prompt toolbar overflows the 258 px padded docs preview at 390 px",
+    "[data-example=\"prompt-input-demo\"]": "Upstream AI prompt toolbar overflows the 258 px padded docs preview at 390 px",
+    "[data-example=\"calendar-presets\"]": "Upstream calendar card is 266 px wide inside the 260 px padded docs preview at 390 px",
+    "[data-example=\"calendar-custom-days\"]": "Upstream calendar card is 296 px wide inside the 260 px padded docs preview at 390 px",
+    "[data-example=\"input-otp-form\"]": "Upstream 6-slot OTP card overflows the 228 px inner width of the padded docs preview at 390 px",
+    "[data-example=\"item-header\"]": "Upstream 3-column item grid overflows the 260 px padded docs preview at 390 px",
+    "[data-example=\"scroll-area-horizontal-demo\"]": "Upstream horizontal scroll-area uses fixed w-96 (384 px) inside the 340 px docs preview at 390 px"
   },
   "small-target": {
     "[data-slot=\"sidebar-menu-action\"]": "shadcn sidebar menu action is 20 px from the md breakpoint, next to its 32 px menu button"

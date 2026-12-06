@@ -396,17 +396,16 @@
 
     run("controls-touching", () => {
       const ctrls = all.filter(el => el.matches(ROW_CONTROLS) && !el.matches(CHOICES) && vis(el) && !/absolute|fixed/.test(cs(el).position) && !el.parentElement?.closest(INSIDE))
+      const edged = el => { const s = cs(el); return rgba(s.backgroundColor)[3] > 0.05 || (parseFloat(s.borderLeftWidth) > 0 && rgba(s.borderLeftColor)[3] > 0.05) || (parseFloat(s.borderRightWidth) > 0 && rgba(s.borderRightColor)[3] > 0.05) }
       const byParent = new Map()
       for (const el of ctrls) { const key = rowKey(el, true); if (key) byParent.get(key)?.push(el) || byParent.set(key, [el]) }
-      for (const list of byParent.values()) {
-        for (const line of visualLines(list).filter(l => l.length > 1)) {
-          const ordered = line.sort((a, b) => box(a).left - box(b).left)
-          for (let i = 1; i < ordered.length; i++) {
-            const prev = ordered[i - 1], cur = ordered[i], gap = box(cur).left - box(prev).right
-            if (gap > 1 || gap < -2) continue
-            const joined = prev.closest(JOINED)
-            if (!joined || !joined.contains(cur)) report("controls-touching", "error", cur, `controls touch (${Math.round(gap)} px gap with ${sel(prev)}); add gap (for example 0.5rem) on the container`)
-          }
+      for (const list of byParent.values()) for (const line of visualLines(list).filter(l => l.length > 1)) {
+        const ordered = line.sort((a, b) => box(a).left - box(b).left)
+        for (let i = 1; i < ordered.length; i++) {
+          const prev = ordered[i - 1], cur = ordered[i], gap = box(cur).left - box(prev).right
+          if (gap > 1 || gap < -2 || (!edged(prev) && !edged(cur))) continue
+          const joined = prev.closest(JOINED)
+          if (!joined || !joined.contains(cur)) report("controls-touching", "error", cur, `controls touch (${Math.round(gap)} px gap with ${sel(prev)}); add gap (for example 0.5rem) on the container`)
         }
       }
     })
@@ -415,7 +414,7 @@
       for (const parent of all) {
         if (parent === document.body || parent === document.documentElement || !vis(parent) || parent.closest('[data-slot="carousel"], [aria-roledescription="carousel"], svg')) continue
         const ps = cs(parent)
-        if (/contents|inline/.test(ps.display) || /auto|scroll/.test(ps.overflowX + ps.overflowY) || parent.clientWidth < 4 || parent.clientHeight < 4) continue
+        if (/contents|inline/.test(ps.display) || /auto|scroll/.test(ps.overflowX + ps.overflowY) || parent.clientWidth < 4 || parent.clientHeight < 4 || (ps.webkitLineClamp && ps.webkitLineClamp !== "none" && ps.webkitLineClamp !== "0") || ps.textOverflow === "ellipsis") continue
         const pr = box(parent), clipY = /hidden|clip/.test(ps.overflowY)
         for (const kid of parent.children) {
           if (!vis(kid) || !/static|relative/.test(cs(kid).position) || kid.hasAttribute("popover") || kid.localName === "dialog") continue

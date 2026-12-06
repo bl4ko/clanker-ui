@@ -31,6 +31,12 @@
         </div>
       </div>
     </div>
+    <div data-slot="table-container" id="tbl">
+      <table data-slot="table">
+        <thead data-slot="table-header"><tr data-slot="table-row"><th data-slot="table-head" scope="col">Code</th><th data-slot="table-head" scope="col" data-align="center" id="th-center">TDS</th></tr></thead>
+        <tbody data-slot="table-body"><tr data-slot="table-row"><td data-slot="table-cell">A-1</td><td data-slot="table-cell" data-align="center" id="td-center">PDF</td></tr></tbody>
+      </table>
+    </div>
   </main>
 </body>
 </html>

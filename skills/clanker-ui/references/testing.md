@@ -1,3 +1,43 @@
+# Standard UI check (`layout-lint.mjs`)
+
+The standard UI test for an app is **markup lint + design lint through [layout-lint.mjs](layout-lint.mjs) across 3 widths (1440×900, 1280×800, 390×844) × 2 color schemes (light, dark), with 0 errors**. Run it against the local dev server during development, and run it once against the **deployed** URL too (`--base-url https://...`): edge rewrites (for example a CDN e-mail obfuscation script blocked by Trusted Types) only show on the deployed host.
+
+`layout-lint.mjs` has no dependencies besides `playwright`. Put it next to `markup-lint.js` and `design-lint.js` (or point directly at the skill's `references/` directory) and pass a JSON config:
+
+```json
+{
+  "baseUrl": "http://127.0.0.1:8300",
+  "login": {
+    "path": "/login",
+    "steps": [
+      { "fill": "#email", "value": "demo@example.com" },
+      { "fill": "#password", "value": "secret123" },
+      { "click": "button[type=submit]" }
+    ],
+    "waitFor": "[data-slot='sidebar-wrapper']"
+  },
+  "pages": [
+    "/",
+    { "name": "settings-dialog", "path": "/settings", "steps": [{ "click": "#open-dialog" }, { "waitFor": "[data-slot='dialog-content'][data-open]" }] }
+  ],
+  "viewports": [{ "width": 1440, "height": 900 }, { "width": 1280, "height": 800 }, { "width": 390, "height": 844 }],
+  "schemes": ["light", "dark"],
+  "ignore": [
+    { "rule": "small-target", "selector": "sidebar-menu-action", "reason": "https://github.com/bl4ko/clanker-ui/issues/..." }
+  ],
+  "out": "out/layout-lint"
+}
+```
+
+```sh
+node references/layout-lint.mjs layout-lint.json
+node references/layout-lint.mjs layout-lint.json --base-url https://app.example.com --out out/layout-lint-prod
+```
+
+- Every `ignore` entry matches `rule`, `page`, `selector`, and `message` as regular expressions and requires a `reason` (an issue link).
+- The runner loads `markup-lint.js` as an init script, runs `design-lint.js`, collects console errors, page errors, HTTP 4xx/5xx responses, and CSP violations, saves screenshots under `<out>/shots/`, writes `<out>/findings.json`, and exits `1` on any unignored error.
+- Pass `--engines chromium,firefox,webkit` (or `"engines"` in config) to run all three browser engines.
+
 # Automated check
 
 Serve the page with the CSP from [csp.md](csp.md): the Go server there sends the header; `python3 -m http.server 8300 --bind 127.0.0.1 --directory static` works when every page has the CSP meta tag. Then run a check with Playwright for Python:
@@ -141,6 +181,7 @@ assert not result["findings"], result["findings"]
 | Rule | Severity | What it finds | Why | Fix |
 | --- | --- | --- | --- | --- |
 | `button-size-mismatch` | error | Buttons, inputs, input groups, native selects, select triggers, and horizontal toggle groups (the outer height of the group) in one row (the same flex or grid line, or a toolbar, button group, or footer) with different heights. Switches, checkboxes, and radios are not compared. | A row of controls with two heights looks broken. | One `data-size` for the row: `sm` buttons with `data-size="sm"` inputs and select triggers; a search `input-group` next to `sm` select triggers needs `sm` too, or default triggers; a `toggle-group` next to a 32 px input takes the default size. Icon buttons: `icon` with default, `icon-sm` with `sm`. |
+| `control-height-mismatch` | error | Mixed controls (`button`, `badge`, `input`, `select`, `native-select`, `input-group`, `toggle`, `toggle-group`) in one visual control row, including across wrapper `div`s; a `badge` placed in a control row is always an error. | A 20 px badge next to 32 px buttons or mismatched heights across wrapped controls breaks the row rhythm. | Keep badges beside titles or text instead of control rows; match `data-size` on all controls in the row. |
 | `multiple-primary` | error | Two or more default-variant buttons in one dialog, card, footer, toolbar, button group, form, or popover. | The user cannot see the main action. | Keep one button without `data-variant`; give the others `outline`, `secondary`, or `ghost`. |
 | `text-clipped` | error, warn | Text cut by `overflow: hidden` or `clip` without an ellipsis (error); an ellipsis without a `title`, `aria-label`, or tooltip (warn). | Cut text hides content without a sign. | Let the text wrap (`min-width: 0`, `overflow-wrap`), or truncate with `text-overflow: ellipsis` and a `title` or a `tooltip`. |
 | `horizontal-scroll` | error | The page is wider than the viewport; names up to five elements that end outside it. | Phones scroll sideways and cut the layout. | `min-width: 0` on flex and grid children, `flex-wrap: wrap`, one column below `40rem`, or a `scroll-area` or `overflow-x: auto` wrapper for wide tables and code. |
@@ -151,6 +192,13 @@ assert not result["findings"], result["findings"]
 | `heading-order` | warn | A heading level that skips a level (h2 to h4), and a second h1. | The outline of the page is broken for assistive technology. | One h1; the next level for each nested section. Style with classes, not with the level. |
 | `misaligned` | warn | Stacked siblings whose start edges differ by 1 to 7 px. Centered and end-aligned stacks are exempt. | Almost-aligned edges look like a mistake. | The same `margin` and `padding` on both, or the same container padding. |
 | `empty-region` | warn | A card or column in a grid or flex row with 96 px or more (and 25 % or more of the row) empty below its content while a neighbor fills the row. A start-aligned row of three or more columns (a board) is not checked. | A short card next to a tall one leaves a hole. | Move content into it, stack two cards in the column, `align-items: start` with less height, or one column. |
+| `card-height` | error | Cards in the same grid or flex row with heights differing by more than 2 px. A start-aligned row of three or more columns (a board) is exempt. | Unequal card bottoms in one row look broken. | Use `align-items: stretch` on the row and `height: 100%` on wrapped cards. |
+| `gap-inconsistent` | warn | Three or more siblings in one flex or grid row or column whose adjacent gaps vary by more than 2 px (excluding `space-between`, separators, and `margin-inline-start: auto` end pushes). | Mixed margins create uneven spacing. | Replace per-item margins with a single `gap` on the container. |
+| `controls-touching` | error | Two adjacent controls in one visual row with 1 px or less gap outside a joined group (`button-group`, `input-group`, `toggle-group`, `tabs-list`, `theme-switch`, `pagination-content`). | Adjacent buttons or inputs touch with no separation. | Add `gap` (for example `0.5rem`) on the flex or grid container (such as `card-footer`). |
+| `overflow-container` | error | A visible in-flow child extends more than 2 px outside a non-scrolling container. | Content escapes or clips inside cards and panels even when the page itself does not scroll sideways. | Add `min-width: 0`, `flex-wrap: wrap`, or an `overflow-x: auto` wrapper. |
+| `focus-clipped` | warn | A focusable control sits within 2.5 px of an ancestor with `overflow: hidden` or `clip`. | The 3 px focus ring is cut off when keyboard focus lands on the control. | Add padding on the clipping container or remove `overflow: hidden`. |
+| `icon-center` | warn | An `<svg>` icon inside a single-line horizontal control whose vertical center is more than 2 px off the control's center. | Off-center icons make buttons and badges look misaligned. | Use `display: inline-flex` and `align-items: center`. |
+| `label-align` | warn | A single-line `<label>` placed beside its control whose vertical center is more than 3 px off the control's center. | Misaligned horizontal labels look detached from their inputs or switches. | Align the label and control row with `align-items: center`. |
 | `layout-shift` | error | From `watchShift()`: interactive elements that moved during the interaction. | Controls that jump make the user click the wrong one (for example an error message that shows on blur and pushes the Save button). | Keep the space for messages (`min-height`), or show them where they do not push controls (beside the field, a `toast`). |
 
 Known results on kit parts (shadcn values that the kit keeps for parity). With `clanker-ui-a11y.css` loaded, as every app should: `low-contrast` warnings for chat parts (`attachment-description`, `bubble-content`), a `low-contrast` error for `trace-description` (2.71:1), and a `small-target` error for `sidebar-menu-action` (20 px) from the `md` breakpoint. Without it, also warnings for the destructive button and badge (3.83:1), `kbd`, the avatar fallback, muted text on `--muted` (4.35:1), and the status badges and alerts. Fix all other findings.

@@ -4,7 +4,7 @@ Group `chart`. Needs `core`. CSS and JS.
 
 | Part | Write | State |
 | --- | --- | --- |
-| `chart` (root) |  | `data-sparkline` boolean |
+| `chart` (root) |  | `data-sparkline` boolean; `data-type` `area`, `bar`, `donut`, `line`, `pie`, `radar`, `radial` |
 | `chart-legend-indicator` (kit adds) |  | `data-dashed` boolean; `data-shape` `circle`, `diamond`, `line`, `rect`, `square` |
 | `chart-stat-delta` (kit adds) |  | `data-direction` `down`, `flat`, `up`; `data-tone` `bad`, `good`, `neutral` |
 | `chart-tooltip-item` (kit adds) |  | `data-total` boolean |
@@ -12,6 +12,8 @@ Group `chart`. Needs `core`. CSS and JS.
 Other parts: `chart-stat`.
 
 Kit adds: `chart-footer`, `chart-legend`, `chart-legend-item`, `chart-legend-label`, `chart-live`, `chart-plot`, `chart-probe`, `chart-stat-change`, `chart-stat-description`, `chart-stat-header`, `chart-stat-label`, `chart-stat-period`, `chart-stat-trend`, `chart-stat-value`, `chart-svg`, `chart-table`, `chart-table-toggle`, `chart-tooltip`, `chart-tooltip-extra`, `chart-tooltip-indicator`, `chart-tooltip-items`, `chart-tooltip-label`, `chart-tooltip-name`, `chart-tooltip-value`.
+
+Other options named in the docs: `data-type` `area`, `bar`, `donut`, `line`, `pie`, `radar`, `radial`.
 
 Events: `chart:active` `{ index, key, row }`; `chart:legend` `{ key, visible, hidden }`; `chart:view` `{ view }`.
 
@@ -45,7 +47,7 @@ view.destroy()
 
 - `data` is `{ rows, config }` or a rows array. `update()` keeps what you do not pass; `update(null, options)` changes options only. A failed `update()` throws and keeps the last good rows, config, options, and view. Calling `chart()` again on the same element destroys the old chart first. `destroy()` restores the element.
 - `config` is shadcn's `ChartConfig`: `{ key: { label, color, theme: { light, dark }, icon } }`. `color` is a slot number (`1`–`8`), a token name (`"chart-1"`), or a CSS color. A color with `url(`, `src(`, a quote, or a backslash throws a `TypeError`. Without `color`, a key gets `--chart-N` from its position in `config`; the `x` key, and for pie, donut, and radial the value columns, do not count. Keys that are not in `config` follow in data order. Color follows the entity: a key with no data, a missing row, or a hidden series never repaints the others. More than 8 series without a color throws a `RangeError`.
-- The element becomes `data-slot="chart"` with `data-type`. Size: 16 / 9 (pie, donut, radar, radial: square, max 250 px); set `height` in options or CSS. A `ResizeObserver` redraws it. `--color-<key>` is set for every series and slice; characters other than letters, digits, `_`, and `-` become `-` (`"page views"` gives `--color-page-views`).
+- The element becomes `data-slot="chart"` with `data-type="bar|area|line|pie|donut|radar|radial"`. Size: 16 / 9 (pie, donut, radar, radial: square, max 250 px); set `height` in options or CSS. A `ResizeObserver` redraws it. `--color-<key>` is set for every series and slice; characters other than letters, digits, `_`, and `-` become `-` (`"page views"` gives `--color-page-views`).
 
 | Option | Values |
 | --- | --- |

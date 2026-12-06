@@ -304,6 +304,7 @@
   :where([data-slot="button-group"] > :is([data-slot="dropdown-menu"], [data-slot="popover"], [data-slot="select"], [data-slot="hover-card"], [data-slot="tooltip"], [data-slot="combobox"], [data-slot="context-menu"], [data-slot="dialog"], [data-slot="alert-dialog"], [data-slot="sheet"], [data-slot="drawer"])) > [data-slot]:not([data-slot$="-content"], [data-slot$="-portal"]):focus-visible { position: relative; z-index: 10; }
 
   [data-slot="sidebar-wrapper"] { --sidebar-width: 16rem; --sidebar-width-icon: 3rem; }
+  :root:has(> body > [data-slot="sidebar-wrapper"]:not([hidden]) > [data-slot="sidebar"][data-variant="inset"]), body:has(> [data-slot="sidebar-wrapper"]:not([hidden]) > [data-slot="sidebar"][data-variant="inset"]) { background-color: var(--sidebar); }
   [data-slot="sidebar"]:not([data-side="right"]):dir(rtl) > [data-slot="sidebar-container"] { left: auto; right: 0; }
   [data-slot="sidebar"][data-side="right"]:dir(rtl) > [data-slot="sidebar-container"] { right: auto; left: 0; }
   [data-slot="sidebar"]:not([data-side="right"])[data-collapsible="offcanvas"]:dir(rtl) > [data-slot="sidebar-container"] { right: calc(var(--sidebar-width) * -1); }
@@ -416,6 +417,7 @@
     padding: calc(var(--spacing) * 6);
     background-color: var(--muted);
   }
+  :root:has(> body > [data-slot="page"][data-layout="center"]:not([hidden])), body:has(> [data-slot="page"][data-layout="center"]:not([hidden])) { background-color: var(--muted); }
   @media (width >= 48rem) {
     [data-slot="page"][data-layout="center"] { padding: calc(var(--spacing) * 10); }
   }

@@ -5,10 +5,9 @@ Group `core`. Needs none. CSS only.
 | Part | Write | State |
 | --- | --- | --- |
 | `empty` (root) | `data-variant` `outline` |  |
-| `empty-header` | `data-variant` `icon` |  |
 | `empty-icon` | `data-variant` `default`, `icon` |  |
 
-Other parts: `empty-content`, `empty-description`, `empty-title`.
+Other parts: `empty-content`, `empty-description`, `empty-header`, `empty-title`.
 
 ```html
 <div data-slot="empty" data-variant="outline">

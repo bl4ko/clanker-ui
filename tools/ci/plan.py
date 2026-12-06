@@ -213,7 +213,7 @@ def shards(jobs, n, mix=True, apart=(), coarse=False, min_secs=MIN_SHARD):
 PAGES = [job("chromium", "pages", "", pages=True), job("webkit", "pages-light", "", themes="light", pages=True)]
 
 DOCS = ["*.md", "docs/*.md", "docs/*.txt", "skills/*", "LICENSE*", "THIRD_PARTY_NOTICES", ".github/ISSUE_TEMPLATE/*", ".github/workflows/release.yml", ".github/workflows/pages.yml", "renovate.json"]
-TEST_DIRS = {"test/behavior/": "behavior", "test/split/": "split", "test/spike/": "spike", "test/lint/": "lint,pages", "skills/clanker-ui/references/design-lint.js": "lint,pages", "skills/clanker-ui/references/markup-lint.js": "lint,pages"}
+TEST_DIRS = {"test/behavior/": "behavior", "test/split/": "split", "test/spike/": "spike", "test/lint/": "lint,pages", "skills/clanker-ui/references/design-lint.js": "lint,pages", "skills/clanker-ui/references/markup-lint.js": "lint,pages", "skills/clanker-ui/references/layout-lint.mjs": "lint,pages"}
 
 
 def classify(files, read=None):

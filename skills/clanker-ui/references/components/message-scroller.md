@@ -5,7 +5,7 @@ Group `chat`. Needs `core`. CSS and JS.
 | Part | Write | State |
 | --- | --- | --- |
 | `message-scroller` (root) | `data-auto-scroll` boolean; `data-default-scroll-position` `end`, `last-anchor`, `start`; `data-scroll-edge-threshold` number; `data-scroll-margin` number; `data-scroll-previous-item-peek` number |  |
-| `message-scroller-button` | `data-direction` string; `data-size` `default`, `icon`, `icon-lg`, `icon-sm`, `icon-xs`, `lg`, `sm`, `xs`; `data-variant` `destructive`, `ghost`, `link`, `outline`, `secondary` | `data-active` `false`, `true` |
+| `message-scroller-button` | `data-direction` string; `data-size` `default`, `icon`, `icon-lg`, `icon-sm`, `icon-xs`, `lg`, `sm`, `xs`; `data-variant` `default`, `destructive`, `ghost`, `link`, `outline`, `secondary` | `data-active` `false`, `true` |
 | `message-scroller-item` | `data-message-id` string; `data-scroll-anchor` `false`, `true` |  |
 | `message-scroller-viewport` |  | `data-autoscrolling` boolean; `data-pending-scroll` boolean |
 

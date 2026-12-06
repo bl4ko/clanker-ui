@@ -722,6 +722,47 @@ def check_theme_mode_over_system(t):
     page.emulate_media(color_scheme=t.theme)
 
 
+def check_theme_authored_pin(t):
+    page = t.page
+    pinned = "light" if t.theme == "dark" else "dark"
+    other = "dark" if pinned == "light" else "light"
+    url = f"{t.base_url}/test/lint/good.html"
+    page.evaluate("([m, s]) => { localStorage.setItem('clanker-ui-theme', m); localStorage.setItem('clanker-ui-scheme', s) }", [other, "nord"])
+
+    def serve(route):
+        response = route.fetch()
+        body = response.text().replace('<html lang="en">', f'<html lang="en" data-theme="{pinned}" data-scheme="zinc blue">', 1)
+        route.fulfill(response=response, body=body)
+
+    page.route("**/test/lint/good.html", serve)
+    page.goto(url, wait_until="load")
+    page.unroute("**/test/lint/good.html")
+    state = page.evaluate("""async () => {
+      const { theme } = await import("/clanker-ui.js")
+      dispatchEvent(new StorageEvent("storage", { key: "clanker-ui-theme", newValue: "dark" }))
+      dispatchEvent(new StorageEvent("storage", { key: "clanker-ui-scheme", newValue: "nord" }))
+      return [document.documentElement.dataset.theme, document.documentElement.dataset.scheme, theme.get(), theme.resolved(), theme.scheme()]
+    }""")
+    assert state == [pinned, "zinc blue", pinned, pinned, "zinc blue"], state
+    assert page_is_dark(page) == (pinned == "dark")
+
+    page.evaluate("() => { localStorage.removeItem('clanker-ui-theme'); localStorage.removeItem('clanker-ui-scheme') }")
+
+    def serve_with_toggle(route):
+        response = route.fetch()
+        body = response.text().replace('<html lang="en">', f'<html lang="en" data-theme="{pinned}">', 1).replace("<h1>Good cases</h1>", '<h1>Good cases</h1><button type="button" data-slot="button" data-theme-set="toggle" id="t">T</button>', 1)
+        route.fulfill(response=response, body=body)
+
+    page.route("**/test/lint/good.html", serve_with_toggle)
+    page.goto(url, wait_until="load")
+    page.unroute("**/test/lint/good.html")
+    assert page.evaluate("document.documentElement.dataset.theme") == pinned
+    assert page_is_dark(page) == (pinned == "dark")
+    page.locator("#t").click()
+    assert page.evaluate("document.documentElement.dataset.theme") == other
+    assert page_is_dark(page) == (other == "dark")
+
+
 def check_safe_dom(t):
     page = t.page
     proof = t.section("introduction").locator("#h-proof")

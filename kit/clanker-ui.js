@@ -403,8 +403,12 @@ let anchorHolds = 0
 let typed = ""
 let selectDocument = null
 let typedAt = 0
-let memoryTheme = "system"
+let memoryTheme = null
 let memoryScheme = null
+let defaultTheme = "system"
+let defaultScheme = ""
+let pinnedTheme = false
+let pinnedScheme = false
 let pointerAt = ""
 let focusKeyboard = false
 let trapBack = false
@@ -1161,21 +1165,31 @@ export function typeahead(event, items, { active, label = el => el.getAttribute(
   return null
 }
 
-function storedTheme() {
+function rawStoredTheme() {
   try {
     const v = localStorage.getItem(THEME_KEY)
-    return THEME_MODES.includes(v) ? v : "system"
+    return THEME_MODES.includes(v) ? v : null
   } catch {
     return memoryTheme
   }
 }
 
-function storedScheme() {
+function storedTheme() {
+  if (pinnedTheme) return defaultTheme
+  return rawStoredTheme() ?? defaultTheme
+}
+
+function rawStoredScheme() {
   try {
     return localStorage.getItem(SCHEME_KEY)
   } catch {
     return memoryScheme
   }
+}
+
+function storedScheme() {
+  if (pinnedScheme) return defaultScheme
+  return rawStoredScheme() ?? defaultScheme
 }
 
 function schemeTokens() {
@@ -1211,6 +1225,8 @@ export const theme = Object.freeze({
   },
   set(mode) {
     if (!THEME_MODES.includes(mode)) throw new TypeError(`clanker-ui: unknown theme "${mode}"`)
+    pinnedTheme = false
+    defaultTheme = "system"
     memoryTheme = mode
     try {
       if (mode === "system") localStorage.removeItem(THEME_KEY)
@@ -1227,6 +1243,8 @@ export const theme = Object.freeze({
   setScheme(value) {
     const next = String(value).trim().split(/\s+/).filter(Boolean).join(" ")
     if (next && (next.length > 200 || !SCHEME_VALUE.test(next))) throw new TypeError(`clanker-ui: invalid scheme "${value}"`)
+    pinnedScheme = false
+    defaultScheme = ""
     memoryScheme = next || null
     try {
       if (next) localStorage.setItem(SCHEME_KEY, next)
@@ -1549,9 +1567,14 @@ darkQuery.addEventListener("change", () => {
 })
 
 addEventListener("storage", event => {
-  if (event.key !== THEME_KEY && event.key !== SCHEME_KEY && event.key !== null) return
+  const themeEvent = (event.key === THEME_KEY || event.key === null) && !pinnedTheme
+  const schemeEvent = (event.key === SCHEME_KEY || event.key === null) && !pinnedScheme
+  if (!themeEvent && !schemeEvent) return
   switchTheme(() => {
-    if (event.key === SCHEME_KEY) applyScheme(event.newValue && event.newValue.length <= 200 && SCHEME_VALUE.test(event.newValue) ? event.newValue : "")
+    if (schemeEvent) {
+      const v = event.key === SCHEME_KEY ? event.newValue : rawStoredScheme()
+      applyScheme(v && v.length <= 200 && SCHEME_VALUE.test(v) ? v : defaultScheme)
+    }
     applyTheme()
   })
 })
@@ -1571,6 +1594,17 @@ new MutationObserver(records => {
   if (teardowns.size) sweep()
 }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-slot", "data-lucide", "data-theme-set", "data-theme-picker"] })
 
+const themeBooted = document.documentElement.hasAttribute("data-system-theme")
+const authoredTheme = document.documentElement.dataset.theme
+if ((authoredTheme === "light" || authoredTheme === "dark") && (!themeBooted || rawStoredTheme() == null)) {
+  defaultTheme = authoredTheme
+  pinnedTheme = !themeBooted && !document.querySelector("[data-theme-set]")
+}
+const authoredScheme = document.documentElement.dataset.scheme ?? ""
+if (authoredScheme && authoredScheme.length <= 200 && SCHEME_VALUE.test(authoredScheme) && (!themeBooted || !rawStoredScheme())) {
+  defaultScheme = authoredScheme
+  pinnedScheme = !themeBooted && !document.querySelector("[data-theme-picker]")
+}
 const bootScheme = storedScheme()
 if (bootScheme && bootScheme.length <= 200 && SCHEME_VALUE.test(bootScheme)) applyScheme(bootScheme)
 switchTheme(applyTheme)

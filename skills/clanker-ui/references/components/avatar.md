@@ -4,7 +4,7 @@ Group `layout`. Needs `core`. CSS and JS.
 
 | Part | Write | State |
 | --- | --- | --- |
-| `avatar` (root) | `data-size` `lg`, `sm` |  |
+| `avatar` (root) | `data-size` `default`, `lg`, `sm` |  |
 
 Other parts: `avatar-badge`, `avatar-fallback`, `avatar-group`, `avatar-group-count`, `avatar-image`.
 

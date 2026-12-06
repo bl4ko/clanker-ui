@@ -4,7 +4,7 @@ Group `chat`. Needs `core`. CSS only.
 
 | Part | Write | State |
 | --- | --- | --- |
-| `message` (root) | `data-align` `end` |  |
+| `message` (root) | `data-align` `end`, `start` |  |
 
 Other parts: `message-avatar`, `message-content`, `message-footer`, `message-group`, `message-header`.
 

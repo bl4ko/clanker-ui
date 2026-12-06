@@ -4,7 +4,7 @@ Group `chat`. Needs `core`. CSS only.
 
 | Part | Write | State |
 | --- | --- | --- |
-| `marker` (root) | `data-variant` `border`, `separator` |  |
+| `marker` (root) | `data-variant` `border`, `default`, `separator` |  |
 
 Other parts: `marker-content`, `marker-icon`.
 

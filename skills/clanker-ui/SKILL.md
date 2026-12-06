@@ -23,9 +23,9 @@ References in this skill:
 - `references/blocks/<name>.html` (and `.js`): whole pages to start from.
 - [references/ai-elements.md](references/ai-elements.md): chat and agent patterns (message, prompt, steps, sources, code output) and which one to use.
 - [references/recipes.md](references/recipes.md): set values from code, forms in overlays, several rules per field, star rating, card grid, a shared header on static pages, breadcrumbs in the top header, category bar charts, uptime strips, long pages, a toast after a page change, a dropzone, lists in cards, phone tables, a dashboard in the top-header shell.
-- [references/events.md](references/events.md), [references/theming.md](references/theming.md), [references/testing.md](references/testing.md) (Playwright check, markup lint, and design lint), [references/clanker-ui.json](references/clanker-ui.json) (all component data as JSON, for tools).
+- [references/events.md](references/events.md), [references/theming.md](references/theming.md), [references/testing.md](references/testing.md) (Playwright check, markup lint, design lint, and the `layout-lint.mjs` runner), [references/clanker-ui.json](references/clanker-ui.json) (all component data as JSON, for tools).
 
-Reading guide: read [references/components.md](references/components.md), then only the component files the page needs. Never read `kit/*.js`, `kit/*.css`, `dist/`, `clanker-ui.json`, `design-lint.js`, or `markup-lint.js`: they are large, and the Markdown files have what you need.
+Reading guide: read [references/components.md](references/components.md), then only the component files the page needs. Never read `kit/*.js`, `kit/*.css`, `dist/`, `clanker-ui.json`, `design-lint.js`, `markup-lint.js`, or `layout-lint.mjs`: they are large, and the Markdown files have what you need.
 
 ## Hard rules
 
@@ -144,7 +144,7 @@ In the Playwright check, run `clankerMarkupLint()` from [references/markup-lint.
 
 ## Done checklist
 
-1. Run the check, the markup lint, and the design lint of [references/testing.md](references/testing.md) at 1280 and 390 px, light and dark.
+1. Run the markup lint and design lint through `references/layout-lint.mjs` ([references/testing.md](references/testing.md)) across 1440×900, 1280×800, and 390×844 in light and dark, and run it once against the deployed URL too (to catch edge rewrites such as CDN e-mail obfuscation scripts blocked by Trusted Types).
 2. Report each command you ran with its exit code. Done means every exit code is 0, 0 console errors, 0 CSP violations, and 0 lint errors.
 3. Look at the screenshots; fix every lint warning that the screenshot confirms.
 

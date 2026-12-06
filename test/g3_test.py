@@ -1778,6 +1778,38 @@ def check_sidebar_inset_overflow(t):
     assert out["table"][1] > out["table"][0], out
 
 
+def check_sidebar_inset_canvas(t):
+    page = t.page
+    t.docs("/blocks/dashboard")
+    got = page.evaluate("""() => {
+      const root = document.documentElement
+      const wrap = document.querySelector('[data-slot="sidebar-wrapper"]')
+      root.style.setProperty("--sidebar", "rgb(15, 42, 32)")
+      const shown = [getComputedStyle(root).backgroundColor, getComputedStyle(document.body).backgroundColor, getComputedStyle(wrap).backgroundColor]
+      wrap.hidden = true
+      const hidden = [getComputedStyle(root).backgroundColor, getComputedStyle(document.body).backgroundColor]
+      wrap.hidden = false
+      root.style.removeProperty("--sidebar")
+      return { shown, hidden }
+    }""")
+    assert got["shown"] == ["rgb(15, 42, 32)"] * 3, got
+    assert got["hidden"][1] != "rgb(15, 42, 32)", got
+    t.docs("/blocks/login")
+    login = page.evaluate("""() => {
+      const root = document.documentElement
+      const shell = document.querySelector('[data-slot="page"][data-layout="center"]')
+      root.style.setProperty("--muted", "rgb(30, 40, 50)")
+      const shown = [getComputedStyle(root).backgroundColor, getComputedStyle(document.body).backgroundColor, getComputedStyle(shell).backgroundColor]
+      shell.hidden = true
+      const hidden = [getComputedStyle(root).backgroundColor, getComputedStyle(document.body).backgroundColor]
+      shell.hidden = false
+      root.style.removeProperty("--muted")
+      return { shown, hidden }
+    }""")
+    assert login["shown"] == ["rgb(30, 40, 50)"] * 3, login
+    assert login["hidden"][1] != "rgb(30, 40, 50)", login
+
+
 TABLE_SORT = """async () => {
   const { h, tableSort } = await import("/clanker-ui.js")
   const rows = [["Žan", "1.234,50 €", "3. 11. 2026", "b"], ["Cene", "–", "1. 2. 2025", "a"], ["Čarli", "12,00 €", "", "c"], ["Ana", "300,25 €", "15. 6. 2026", "d"], ["ana", "12,00 €", "2. 2. 2025", "e"]]

@@ -6,7 +6,7 @@ Group `chat`. Needs `core`. CSS and JS.
 | --- | --- | --- |
 | `attachment` (root) | `data-orientation` `horizontal`, `vertical`; `data-size` `default`, `sm`, `xs`; `data-state` string |  |
 | `attachment-action` | `data-size` `default`, `icon`, `icon-lg`, `icon-sm`, `icon-xs`, `lg`, `sm`, `xs`; `data-variant` `default`, `destructive`, `ghost`, `link`, `outline`, `secondary` |  |
-| `attachment-media` | `data-variant` `image` |  |
+| `attachment-media` | `data-variant` `icon`, `image` |  |
 
 Other parts: `attachment-actions`, `attachment-content`, `attachment-description`, `attachment-group`, `attachment-title`, `attachment-trigger`.
 

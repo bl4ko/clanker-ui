@@ -5,14 +5,14 @@ Group `core`. Needs none. CSS and JS.
 | Part | Write | State |
 | --- | --- | --- |
 | `table` (root) | `data-sort-toggle` boolean |  |
-| `table-cell` | `data-label` string |  |
-| `table-container` | `data-sticky-header` boolean | `data-fits` boolean |
-| `table-head` | `data-align` `end`; `data-sort` (empty), `auto`, `date`, `number`, `text`; `data-sort-toggle` boolean |  |
+| `table-cell` | `data-align` `center`, `end`; `data-label` string |  |
+| `table-container` | `data-layout` `stack`; `data-sticky-header` boolean | `data-fits` boolean |
+| `table-head` | `data-align` `center`, `end`; `data-sort` (empty), `auto`, `date`, `number`, `text`; `data-sort-toggle` boolean |  |
 | `table-row` | `data-state` string |  |
 
 Other parts: `table-body`, `table-caption`, `table-footer`, `table-header`.
 
-Other options named in the docs: `data-layout` string; `data-sort-first` string; `data-sort-icon` boolean.
+Other options named in the docs: `data-sort-first` string; `data-sort-icon` boolean.
 
 Events: `table:sort` `{ column, dir }`.
 

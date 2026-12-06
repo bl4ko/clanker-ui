@@ -5,10 +5,9 @@ Group `overlays`. Needs `core`. CSS and JS.
 | Part | Write | State |
 | --- | --- | --- |
 | `sheet-content` | `data-show-close-button` `false`, `true`; `data-side` `bottom`, `left`, `right`, `top` | `data-ending-style` boolean; `data-starting-style` boolean |
+| `sheet-overlay` (kit adds) |  | `data-ending-style` boolean; `data-starting-style` boolean |
 
 Other parts: `sheet` (root), `sheet-body`, `sheet-close`, `sheet-description`, `sheet-footer`, `sheet-header`, `sheet-title`.
-
-Kit adds: `sheet-overlay`.
 
 Part attributes: `data-sheet-close` boolean; `data-sheet-trigger` id.
 

@@ -9,6 +9,12 @@
     "#select-small": "Select sizes showcase: the sm trigger next to the default trigger",
     "#tooltip": "Tooltip examples: an icon-sm trigger in the same preview row as default triggers, as in the shadcn examples"
   },
+  "control-height-mismatch": {
+    "#spinner": "Spinner showcase: buttons and a badge with spinners side by side"
+  },
+  "controls-touching": {
+    "#chart-interactive-card": "Interactive chart card header: segmented stat buttons divided by a border"
+  },
   "small-target": {
     "[data-slot=\"sidebar-menu-action\"]": "shadcn sidebar menu action is 20 px from the md breakpoint, next to its 32 px menu button"
   },

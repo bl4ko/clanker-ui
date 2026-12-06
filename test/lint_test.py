@@ -28,6 +28,7 @@ MUTATIONS = {
         (('data-orientation="horizontal"', 'data-orientation="horizontal" data-disabled'), [("error", "#alerts-field")]),
         (('data-dialog-trigger id="open"', 'data-dialog-trigger="nope" id="open"'), [("error", "#open")]),
         (('id="settings-content"', 'id="settings-content" data-side-offset="near"'), [("error", "#settings-content")]),
+        (('data-align="center" id="td-center"', 'data-align="right" id="td-center"'), [("error", "#td-center")]),
     ],
     "kit-added": [
         (('aria-label="Alerts"></button>', 'aria-label="Alerts"><span data-slot="switch-thumb"></span></button>'), [("error", '#alerts > span[data-slot="switch-thumb"]')]),
@@ -57,6 +58,7 @@ IGNORED = [
 
 BAD = {
     "button-size-mismatch": [("error", "#bad-size-sm"), ("error", "#bad-toggle-sm"), ("error", "#bad-search-group"), ("error", "#bad-native-sm")],
+    "control-height-mismatch": [("error", "#bad-row-badge"), ("error", "#bad-wrapped-btn")],
     "multiple-primary": [("error", "#bad-second-primary")],
     "text-clipped": [("error", "#bad-clip"), ("warn", "#bad-ellipsis")],
     "horizontal-scroll": [("error", "#bad-wide")],
@@ -67,6 +69,13 @@ BAD = {
     "heading-order": [("warn", "#bad-h4"), ("warn", "#bad-h1")],
     "misaligned": [("warn", "#bad-nudge")],
     "empty-region": [("warn", "#printhub-side"), ("warn", "#printhub-stretched")],
+    "card-height": [("error", "#bad-short-card")],
+    "gap-inconsistent": [("warn", "#bad-gap-item")],
+    "controls-touching": [("error", "#bad-touching-btn")],
+    "overflow-container": [("error", "#bad-overflow-child")],
+    "focus-clipped": [("warn", "#bad-clipped-btn")],
+    "icon-center": [("warn", "#bad-off-icon")],
+    "label-align": [("warn", "#bad-off-label")],
 }
 
 def inject(t):
@@ -108,7 +117,7 @@ def check_lint_bad_cases(t):
     for rule, want in BAD.items():
         root = "body" if rule == "heading-order" else f"#bad-{rule}" if t.page.locator(f"#bad-{rule}").count() else "#printhub-empty-region"
         got = t.page.evaluate("([rule, root]) => clankerDesignLint({ rules: [rule], root: document.querySelector(root) }).findings", [rule, root])
-        if rule == "empty-region" and t.mobile:
+        if rule in ("empty-region", "card-height") and t.mobile:
             want = []
         assert sorted((f["severity"], f["selector"]) for f in got) == sorted(want), (rule, short(got))
         assert all(f["message"] for f in got)

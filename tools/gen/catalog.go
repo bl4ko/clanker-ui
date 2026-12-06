@@ -222,9 +222,11 @@ var (
 	jsReadAttr  = regexp.MustCompile(`(?:hasAttribute|getAttribute)\("(data-[a-z0-9-]+)"\)`)
 	jsFlagAttr  = regexp.MustCompile(`\bflag\([^,()]+, "(data-[a-z0-9-]+)"\)`)
 	jsNotFalse  = regexp.MustCompile(`(?:hasAttribute\("(data-[a-z0-9-]+)"\)|(?:getAttribute|get)\("(data-[a-z0-9-]+)"\) !== "false"|dataset\.([a-zA-Z]+) !== "false")`)
-	jsReadVar   = regexp.MustCompile(`const (\w+) = [\w.?]+\.getAttribute\("(data-[a-z0-9-]+)"\)`)
-	jsBareAttr  = regexp.MustCompile(`\[(data-[a-z0-9-]+)\][^"'\x60]*["'\x60]`)
-	jsWroteAttr = regexp.MustCompile(`(?:setAttribute|toggleAttribute|removeAttribute)\("(data-[a-z0-9-]+)"|"(data-[a-z0-9-]+)": |dataset\.([a-zA-Z]+) *=[^=]`)
+	jsReadVar      = regexp.MustCompile(`const (\w+) = [\w.?]+\.getAttribute\("(data-[a-z0-9-]+)"\)`)
+	jsBareAttr     = regexp.MustCompile(`\[(data-[a-z0-9-]+)\][^"'\x60]*["'\x60]`)
+	jsPartDefaults = regexp.MustCompile(`partDefaults\("([a-z0-9-]+)", \{([^}]*)\}\)`)
+	jsDefaultPair  = regexp.MustCompile(`"(data-[a-z0-9-]+)": *"([^"]*)"`)
+	jsWroteAttr    = regexp.MustCompile(`(?:setAttribute|toggleAttribute|removeAttribute)\("(data-[a-z0-9-]+)"|"(data-[a-z0-9-]+)": |dataset\.([a-zA-Z]+) *=[^=]`)
 	keyWord     = regexp.MustCompile(`\b(Keyboard|Keys|Up|Down|Enter|Escape|Esc|Space|Arrow(?:Up|Down|Left|Right)?|arrows?|Home|End|Page ?Up|Page ?Down|Backspace|Delete|F6|Shift\+F10|Ctrl|Cmd|Alt\+[A-Za-z]+|Shift\+[A-Za-z]+|Tab)\b`)
 	slugDrop    = regexp.MustCompile(`[^a-z0-9 _-]`)
 )
@@ -241,7 +243,7 @@ var catalogSameAs = map[string]string{"sonner": "toast"}
 
 var catalogDocsPage = map[string]string{"theme": "theme-switch"}
 
-var catalogOptionAttrs = []string{"data-variant", "data-size", "data-orientation", "data-side", "data-align", "data-spacing", "data-min-columns"}
+var catalogOptionAttrs = []string{"data-variant", "data-size", "data-orientation", "data-side", "data-align", "data-spacing", "data-min-columns", "data-layout"}
 
 var catalogGeneric = map[string]bool{
 	"id": true, "class": true, "role": true, "type": true, "for": true, "href": true, "src": true, "alt": true, "title": true,
@@ -253,7 +255,7 @@ var catalogGeneric = map[string]bool{
 	"datetime": true, "rows": true, "cols": true,
 }
 
-var catalogKitMade = []string{"checkbox-indicator", "radio-group-indicator", "dropdown-menu-checkbox-item-indicator", "dropdown-menu-radio-item-indicator"}
+var catalogKitMade = []string{"checkbox-indicator", "radio-group-indicator", "dropdown-menu-checkbox-item-indicator", "dropdown-menu-radio-item-indicator", "dropdown-menu-item-indicator"}
 
 var catalogKitGlobal = map[string]bool{"data-system-theme": true, "data-keyboard": true}
 
@@ -1061,9 +1063,7 @@ func buttonParts(cat *catalog, sections []mdSection) error {
 					continue
 				}
 				for _, name := range []string{"data-variant", "data-size"} {
-					if _, ok := p.Attributes[name]; !ok {
-						p.Attributes[name] = button[name]
-					}
+					p.Attributes[name] = button[name]
 				}
 			}
 		}
@@ -1399,6 +1399,17 @@ func (b *catalogBuild) scanJS(src string) {
 			b.jsBare[m[2]] = true
 		}
 	}
+	for _, m := range jsPartDefaults.FindAllStringSubmatch(src, -1) {
+		c := b.t.component(m[1])
+		if c == "" {
+			continue
+		}
+		for _, p := range jsDefaultPair.FindAllStringSubmatch(m[2], -1) {
+			if slices.Contains(catalogOptionAttrs, p[1]) {
+				b.data[c].part(m[1]).addEnum(p[1], p[2])
+			}
+		}
+	}
 }
 
 func (b *catalogBuild) cssOnSlot(slot, compound string) {
@@ -1497,21 +1508,126 @@ func dropContextArgs(s string) string {
 				depth--
 			}
 		}
+		if depth > 0 {
+			b.WriteString(s[i:])
+			break
+		}
 		arg := s[open : j-1]
 		b.WriteString(s[i:start])
-		if subjectCompound(strings.TrimSpace(arg)) == strings.TrimSpace(arg) {
-			b.WriteString(s[start:j])
+		simple := true
+		for _, a := range splitTop(arg, ',') {
+			if t := strings.TrimSpace(a); subjectCompound(t) != t {
+				simple = false
+				break
+			}
+		}
+		if simple {
+			b.WriteString(s[start:open])
+			b.WriteString(dropContextArgs(arg))
+			b.WriteByte(')')
 		}
 		i = j
 	}
 	return b.String()
 }
 
+func compoundSlots(comp string) []string {
+	var slots []string
+	for _, m := range slotAttr.FindAllStringSubmatch(outsideParens(comp), -1) {
+		slots = append(slots, m[1])
+	}
+	if len(slots) > 0 {
+		return slots
+	}
+	for _, loc := range wherePart.FindAllStringIndex(comp, -1) {
+		depth, j := 1, loc[1]
+		for ; j < len(comp) && depth > 0; j++ {
+			if comp[j] == '(' {
+				depth++
+			} else if comp[j] == ')' {
+				depth--
+			}
+		}
+		if depth > 0 {
+			continue
+		}
+		arg := comp[loc[1] : j-1]
+		parts := splitTop(arg, ',')
+		var list []string
+		ok := true
+		for _, a := range parts {
+			t := strings.TrimSpace(a)
+			m := slotAttr.FindStringSubmatch(t)
+			if m == nil || m[0] != t {
+				ok = false
+				break
+			}
+			list = append(list, m[1])
+		}
+		if ok {
+			slots = append(slots, list...)
+		}
+	}
+	return slots
+}
+
 var cssSlotCompound = regexp.MustCompile(`(?::where\()?\[data-slot="([a-z0-9-]+)"\]\)?((?:\[[^\]]*\]|:(?:where|not)\(\[[^\]]*\](?::not\(\[[^\]]*\]\))?\))*)`)
+
+func slotSuffix(sel string, start, end int) string {
+	i := end
+	if i < len(sel) && sel[i] == ')' && start >= 7 && sel[start-7:start] == ":where(" {
+		i++
+	}
+	s := i
+	for i < len(sel) {
+		switch sel[i] {
+		case '[':
+			for i < len(sel) && sel[i] != ']' {
+				i++
+			}
+			if i < len(sel) {
+				i++
+			}
+		case ':':
+			j := i + 1
+			for j < len(sel) && (sel[j] >= 'a' && sel[j] <= 'z' || sel[j] == '-') {
+				j++
+			}
+			if j < len(sel) && sel[j] == '(' {
+				depth := 1
+				for j++; j < len(sel) && depth > 0; j++ {
+					if sel[j] == '(' {
+						depth++
+					} else if sel[j] == ')' {
+						depth--
+					}
+				}
+			}
+			i = j
+		default:
+			return sel[s:i]
+		}
+	}
+	return sel[s:i]
+}
 
 func (b *catalogBuild) cssSelector(sel string) {
 	for _, m := range cssSlotCompound.FindAllStringSubmatch(sel, -1) {
 		b.cssOnSlot(m[1], m[2])
+	}
+	noHas := removePseudo(sel, "not", "has")
+	for _, loc := range slotAttr.FindAllStringSubmatchIndex(noHas, -1) {
+		slot := noHas[loc[2]:loc[3]]
+		c := b.t.component(slot)
+		if c == "" {
+			continue
+		}
+		clean := dropContextArgs(removePseudo(slotSuffix(noHas, loc[0], loc[1]), "not", "has"))
+		for _, a := range cssAttrSel.FindAllStringSubmatch(clean, -1) {
+			if slices.Contains(catalogOptionAttrs, a[1]) && a[2] == "=" {
+				b.data[c].part(slot).addEnum(a[1], a[3])
+			}
+		}
 	}
 	for rest := sel; ; {
 		subj := subjectCompound(rest)
@@ -1520,21 +1636,18 @@ func (b *catalogBuild) cssSelector(sel string) {
 		}
 		rest = strings.TrimRight(rest[:len(rest)-len(subj)], " >+~\n\t")
 		cp := dropContextArgs(removePseudo(subjectCompound(rest), "not", "has"))
-		for _, s := range slotAttr.FindAllStringSubmatch(outsideParens(cp), -1) {
-			if c := b.t.component(s[1]); c != "" {
+		for _, s := range compoundSlots(cp) {
+			if c := b.t.component(s); c != "" {
 				for _, m := range cssAttrSel.FindAllStringSubmatch(cp, -1) {
 					if slices.Contains(catalogOptionAttrs, m[1]) && m[2] == "=" {
-						b.data[c].part(s[1]).addEnum(m[1], m[3])
+						b.data[c].part(s).addEnum(m[1], m[3])
 					}
 				}
 			}
 		}
 	}
 	comp := dropContextArgs(removePseudo(subjectCompound(sel), "not", "has"))
-	var slots []string
-	for _, m := range slotAttr.FindAllStringSubmatch(outsideParens(comp), -1) {
-		slots = append(slots, m[1])
-	}
+	slots := compoundSlots(comp)
 	for _, slot := range slots {
 		c := b.t.component(slot)
 		if c == "" {
@@ -1672,9 +1785,12 @@ func (b *catalogBuild) scanSection(s mdSection) {
 			continue
 		}
 		inner := parenBody(text[loc[1]:])
+		cur := slot
 		for _, code := range mdCode.FindAllStringSubmatch(inner, -1) {
 			if m := attrCode.FindStringSubmatch(code[1]); m != nil {
-				b.data[c].part(slot).addCode(code[1], m)
+				b.data[c].part(cur).addCode(code[1], m)
+			} else if b.t.component(code[1]) == c && (b.cssSlots[code[1]] || b.markup[code[1]] || b.defined[code[1]]) {
+				cur = code[1]
 			}
 		}
 	}

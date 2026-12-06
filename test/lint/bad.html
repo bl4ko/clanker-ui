@@ -135,6 +135,52 @@
         </div>
       </form>
     </section>
+    <section id="bad-control-height-mismatch">
+      <div class="row">
+        <button type="button" data-slot="button" data-variant="outline">Filter</button>
+        <span data-slot="badge" id="bad-row-badge">3</span>
+      </div>
+      <div class="row">
+        <div class="row"><input data-slot="input" aria-label="Query"></div>
+        <div class="row"><button type="button" data-slot="button" data-variant="outline" data-size="sm" id="bad-wrapped-btn">Go</button></div>
+      </div>
+    </section>
+    <section id="bad-card-height">
+      <div class="cards">
+        <div data-slot="card" id="bad-short-card"><div data-slot="card-header"><div data-slot="card-title">Short</div></div></div>
+        <div data-slot="card"><div data-slot="card-header"><div data-slot="card-title">Tall</div></div><div data-slot="card-content"><div class="side-chart"></div></div></div>
+      </div>
+    </section>
+    <section id="bad-gap-inconsistent">
+      <div class="row">
+        <button type="button" data-slot="button" data-variant="outline">One</button>
+        <button type="button" data-slot="button" data-variant="outline">Two</button>
+        <button type="button" data-slot="button" data-variant="outline" class="extra-gap" id="bad-gap-item">Three</button>
+      </div>
+    </section>
+    <section id="bad-controls-touching">
+      <div data-slot="card" class="narrow">
+        <div data-slot="card-footer">
+          <button type="button" data-slot="button" data-variant="outline">Cancel</button>
+          <button type="button" data-slot="button" id="bad-touching-btn">Save</button>
+        </div>
+      </div>
+    </section>
+    <section id="bad-overflow-container">
+      <div class="clip-box"><div class="over-child" id="bad-overflow-child">Wide</div></div>
+    </section>
+    <section id="bad-focus-clipped">
+      <div class="tight-clip"><button type="button" data-slot="button" id="bad-clipped-btn">Clipped</button></div>
+    </section>
+    <section id="bad-icon-center">
+      <button type="button" data-slot="button" class="off-icon"><svg data-lucide="plus" id="bad-off-icon"></svg>Add</button>
+    </section>
+    <section id="bad-label-align">
+      <div class="bad-label-row">
+        <label data-slot="field-label" for="bad-align-input" id="bad-off-label">Name</label>
+        <input data-slot="input" id="bad-align-input">
+      </div>
+    </section>
   </main>
 </body>
 </html>

@@ -380,12 +380,13 @@
         const col = d.includes("flex") && /column/.test(s.flexDirection)
         const kids = [...parent.children].filter(el => vis(el) && !/absolute|fixed|sticky/.test(cs(el).position))
         if (kids.length < 3 || kids.some(k => k.matches('[data-slot$="separator"], hr')) || (col && kids.some(k => /^h[1-6]$/.test(k.localName) || k.matches('[data-slot="field-description"]')))) continue
-        const pr = box(parent), groups = col ? [kids.sort((a, b) => box(a).top - box(b).top)] : visualLines(kids).map(l => l.sort((a, b) => box(a).left - box(b).left))
+        const rtl = s.direction === "rtl", pr = box(parent)
+        const groups = col ? [kids.sort((a, b) => box(a).top - box(b).top)] : visualLines(kids).map(l => l.sort((a, b) => rtl ? box(b).right - box(a).right : box(a).left - box(b).left))
         for (const line of groups.filter(l => l.length >= 3)) {
           const gaps = []
-          for (let i = 1; i < line.length; i++) { const a = box(line[i - 1]), b = box(line[i]), g = col ? b.top - a.bottom : b.left - a.right; if (g < -1) { gaps.length = 0; break } gaps.push({ g, el: line[i] }) }
+          for (let i = 1; i < line.length; i++) { const a = box(line[i - 1]), b = box(line[i]), g = col ? b.top - a.bottom : rtl ? a.left - b.right : b.left - a.right; if (g < -1) { gaps.length = 0; break } gaps.push({ g, el: line[i] }) }
           if (gaps.length < 2) continue
-          const last = gaps.at(-1), eb = box(last.el), endTouch = col ? Math.abs(pr.bottom - parseFloat(s.paddingBottom) - parseFloat(s.borderBottomWidth) - eb.bottom) <= 2 : Math.abs(pr.right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth) - eb.right) <= 2
+          const last = gaps.at(-1), eb = box(last.el), endTouch = col ? Math.abs(pr.bottom - parseFloat(s.paddingBottom) - parseFloat(s.borderBottomWidth) - eb.bottom) <= 2 : rtl ? Math.abs(eb.left - pr.left - parseFloat(s.paddingLeft) - parseFloat(s.borderLeftWidth)) <= 2 : Math.abs(pr.right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth) - eb.right) <= 2
           const check = endTouch && last.g > Math.min(...gaps.map(x => x.g)) * 2 + 4 ? gaps.slice(0, -1) : gaps
           if (check.length < 2) continue
           const vals = check.map(x => Math.round(x.g)), min = Math.min(...vals), max = Math.max(...vals)
@@ -400,9 +401,9 @@
       const byParent = new Map()
       for (const el of ctrls) { const key = rowKey(el, true); if (key) byParent.get(key)?.push(el) || byParent.set(key, [el]) }
       for (const list of byParent.values()) for (const line of visualLines(list).filter(l => l.length > 1)) {
-        const ordered = line.sort((a, b) => box(a).left - box(b).left)
+        const rtl = cs(line[0]).direction === "rtl", ordered = line.sort((a, b) => rtl ? box(b).right - box(a).right : box(a).left - box(b).left)
         for (let i = 1; i < ordered.length; i++) {
-          const prev = ordered[i - 1], cur = ordered[i], gap = box(cur).left - box(prev).right
+          const prev = ordered[i - 1], cur = ordered[i], gap = rtl ? box(prev).left - box(cur).right : box(cur).left - box(prev).right
           if (gap > 1 || gap < -2 || (!edged(prev) && !edged(cur))) continue
           const joined = prev.closest(JOINED)
           if (!joined || !joined.contains(cur)) report("controls-touching", "error", cur, `controls touch (${Math.round(gap)} px gap with ${sel(prev)}); add gap (for example 0.5rem) on the container`)

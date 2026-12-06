@@ -4,6 +4,26 @@ All notable changes of each release. Versions follow [Semantic Versioning](https
 
 When you upgrade, replace all kit files with the files of one release. Do not mix files of two versions.
 
+## 0.7.0 - 2026-12-06
+
+### Added
+
+- Design lint: 8 layout geometry rules in `references/design-lint.js`: `control-height-mismatch`, `card-height`, `gap-inconsistent`, `controls-touching`, `overflow-container`, `focus-clipped`, `icon-center`, and `label-align` (#311).
+- Layout lint runner: `references/layout-lint.mjs` runs `markup-lint.js` and `design-lint.js` across 1440×900, 1280×800, and 390×844 in light and dark schemes with optional login/steps, regex `ignore` entries requiring a `reason`, screenshots, `findings.json`, and CSP/console/HTTP error capture; documented in `references/testing.md` alongside deployed-URL checks (#311).
+
+### Changed
+
+- Security: patched transitive npm vulnerabilities (`dompurify`, `katex`, `minimatch`, `@ai-sdk/provider-utils`, `cross-spawn`, `@eslint/plugin-kit`, `zod`) in `tools/parity/refapp/pnpm-lock.yaml` via scoped `overrides` in `tools/parity/refapp/pnpm-workspace.yaml`.
+- Repository docs and checks: `CONTRIBUTING.md` and `README.md` reflect the issues-only GitHub workflow, and `.comment-baseline.json` enforces the zero-new-comments ratchet.
+
+### Fixed
+
+- Select: end a long selected value with an ellipsis (#306).
+- Sidebar and Page: paint `:root` and `body` with `--sidebar` when a top-level inset sidebar is visible, and with `--muted` for full-viewport centered pages (`data-layout="center"`), preventing overscroll bands (#308).
+- Theme: preserve authored `data-theme` and `data-scheme` on `<html>` when `clanker-ui-theme.js` is omitted or storage is empty, pinning pages without a theme/scheme picker against shared-origin `localStorage` and cross-tab `storage` events, and resetting `data-scheme` on `localStorage.clear()` (#309).
+- Catalog and markup lint: parse compound `:is(...)` CSS selectors and JS `partDefaults()` in `tools/gen/catalog.go` so `table-head`/`table-cell` accept documented `data-align="center"`, `data-layout` enums and `avatar`/`chart`/`code-block`/`menu`/`message`/`bubble`/`marker`/`attachment` options are extracted, button aliases inherit all button variants, `dropdown-menu-item-indicator` is marked kit-made, and `empty-header` no longer inherits `empty-icon`'s `data-variant` (#310).
+- Blocks and demos: matched control heights in `references/blocks/dashboard.html` and `demo/index.html`, and added `gap-2` to the Data Table docs example toolbar at 390 px (#311).
+
 ## 0.6.0 - 2026-11-26
 
 ### Added

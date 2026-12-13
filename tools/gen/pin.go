@@ -237,7 +237,11 @@ func fetch(dir, pinPath string, writePin bool) error {
 	if dir == "" {
 		return fmt.Errorf("set -src")
 	}
-	if entries, _ := os.ReadDir(dir); len(entries) > 0 {
+	entries, err := os.ReadDir(dir)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	if len(entries) > 0 {
 		return fmt.Errorf("%s is not empty", dir)
 	}
 	tree := filepath.Join(dir, "tree.json")

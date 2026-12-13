@@ -1378,7 +1378,7 @@ def check_toast_in_modal_layout(t):
       const { toast } = await import("/clanker-ui.js")
       toast("Saved", { duration: Infinity })
     }""")
-    page.wait_for_timeout(400)
+    page.locator("[data-slot=toast]").wait_for()
     t.settle(3000)
     found = page.evaluate("""() => {
       const dialog = document.querySelector('#dialog-demo dialog')

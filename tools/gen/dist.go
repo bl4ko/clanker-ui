@@ -535,6 +535,22 @@ var (
 	wherePart    = regexp.MustCompile(`:(?:is|where)\(`)
 )
 
+func closeParen(s string, open int) (int, bool) {
+	depth := 1
+	for j := open; j < len(s); j++ {
+		switch s[j] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth == 0 {
+				return j + 1, true
+			}
+		}
+	}
+	return 0, false
+}
+
 func subjectSlots(sel string) []string {
 	comp := removePseudo(subjectCompound(sel), "not", "has")
 	var slots []string
@@ -545,13 +561,9 @@ func subjectSlots(sel string) []string {
 		return slots
 	}
 	for _, loc := range wherePart.FindAllStringIndex(comp, -1) {
-		depth, j := 1, loc[1]
-		for ; j < len(comp) && depth > 0; j++ {
-			if comp[j] == '(' {
-				depth++
-			} else if comp[j] == ')' {
-				depth--
-			}
+		j, ok := closeParen(comp, loc[1])
+		if !ok {
+			continue
 		}
 		arg := comp[loc[1] : j-1]
 		simple := true

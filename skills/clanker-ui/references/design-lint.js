@@ -238,11 +238,11 @@
         for (const r of rules) {
           const own = r.style ? [...r.style].filter(p => p.startsWith("--") && !p.startsWith("--tw-") && /#|\(/.test(r.style.getPropertyValue(p))) : []
           own.forEach(p => names.add(p))
-          if (own.length && r.selectorText) try { root.querySelectorAll(r.selectorText).forEach(e => scopes.add(e)) } catch {}
+          if (own.length && r.selectorText) { let m; try { m = root.querySelectorAll(r.selectorText) } catch (err) { if (err?.name !== "SyntaxError") throw err }; m?.forEach(e => scopes.add(e)) }
           if (r.cssRules) scan(r.cssRules)
         }
       }
-      for (const sheet of document.styleSheets) try { scan(sheet.cssRules) } catch {}
+      for (const sheet of document.styleSheets) { let rules; try { rules = sheet.cssRules } catch (err) { if (err?.name !== "SecurityError") throw err }; if (rules) scan(rules) }
       const probe = Object.assign(document.createElement("i"), { hidden: true })
       const tokensAt = scope => {
         if (sets.has(scope)) return sets.get(scope)

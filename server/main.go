@@ -136,26 +136,32 @@ func minTarget(name string) (string, bool) {
 	return kitDir + "/" + t, inKit && ok
 }
 
-func (m minFS) shim(name string) ([]byte, bool) {
+func (m minFS) shim(name string) ([]byte, bool, error) {
 	base, inKit := strings.CutPrefix(name, kitDir+"/")
 	targets, ok := minShims[base]
 	if !inKit || !ok {
-		return nil, false
+		return nil, false, nil
 	}
-	src, _ := fs.ReadFile(m.FS, name)
+	src, err := fs.ReadFile(m.FS, name)
+	if err != nil {
+		return nil, true, err
+	}
 	license, _, _ := strings.Cut(string(src), "\n")
 	b := []byte(license + "\n")
 	for _, t := range targets {
 		b = fmt.Appendf(b, "export * from \"./%s\"\n", t)
 	}
-	return b, true
+	return b, true, nil
 }
 
 func (m minFS) Open(name string) (fs.File, error) {
 	if t, ok := minTarget(name); ok {
 		return m.FS.Open(t)
 	}
-	if b, ok := m.shim(name); ok {
+	if b, ok, err := m.shim(name); ok {
+		if err != nil {
+			return nil, err
+		}
 		return &memFile{Reader: bytes.NewReader(b), name: name, size: int64(len(b))}, nil
 	}
 	return m.FS.Open(name)
@@ -165,8 +171,8 @@ func (m minFS) ReadFile(name string) ([]byte, error) {
 	if t, ok := minTarget(name); ok {
 		return fs.ReadFile(m.FS, t)
 	}
-	if b, ok := m.shim(name); ok {
-		return b, nil
+	if b, ok, err := m.shim(name); ok {
+		return b, err
 	}
 	return fs.ReadFile(m.FS, name)
 }

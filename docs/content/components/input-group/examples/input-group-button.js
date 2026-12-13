@@ -4,10 +4,17 @@ const root = document.querySelector('[data-js="input-group-button"]')
 const copy = root.querySelector('[data-js="copy"]')
 const favorite = root.querySelector('[data-js="favorite"]')
 
+let timer = 0
+
 copy.addEventListener("click", async () => {
-  await navigator.clipboard.writeText("https://x.com/shadcn").catch(() => {})
+  try {
+    await navigator.clipboard.writeText("https://x.com/shadcn")
+  } catch {
+    return
+  }
   copy.replaceChildren(icon("check"))
-  setTimeout(() => copy.replaceChildren(icon("copy")), 2000)
+  clearTimeout(timer)
+  timer = setTimeout(() => copy.replaceChildren(icon("copy")), 2000)
 })
 
 favorite.addEventListener("click", () => {

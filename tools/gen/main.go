@@ -128,7 +128,11 @@ func main() {
 		if src == "" {
 			src = filepath.Join("out", "shadcn")
 		}
-		if entries, _ := os.ReadDir(src); len(entries) == 0 {
+		entries, err := os.ReadDir(src)
+		if err != nil && !os.IsNotExist(err) {
+			log.Fatal(err)
+		}
+		if len(entries) == 0 {
 			if err := fetch(src, "tools/gen/pin.tsv", false); err != nil {
 				log.Fatal(err)
 			}

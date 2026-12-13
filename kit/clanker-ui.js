@@ -635,6 +635,15 @@ function flag(el, name) {
   return value != null && value !== "false"
 }
 
+function withLocale(lang, make, fallback) {
+  try {
+    return make(lang)
+  } catch (err) {
+    if (err instanceof RangeError) return make(fallback)
+    throw err
+  }
+}
+
 function disabled(el) {
   return el.matches(":disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])")
 }
@@ -2184,11 +2193,7 @@ function sliderPosition(f, size) {
 }
 
 function sliderNumber(root, value) {
-  try {
-    return new Intl.NumberFormat(root.closest("[lang]")?.getAttribute("lang") || undefined).format(value)
-  } catch {
-    return new Intl.NumberFormat().format(value)
-  }
+  return withLocale(root.closest("[lang]")?.getAttribute("lang") || undefined, l => new Intl.NumberFormat(l)).format(value)
 }
 
 function sliderRender(root) {
@@ -3889,7 +3894,9 @@ if (CSS.registerProperty) {
   for (const [name, syntax, initialValue] of [["--drawer-swipe-movement-x", "<length>", "0px"], ["--drawer-swipe-movement-y", "<length>", "0px"], ["--drawer-snap-point-offset", "<length>", "0px"]]) {
     try {
       CSS.registerProperty({ name, syntax, inherits: false, initialValue })
-    } catch {}
+    } catch (err) {
+      if (err?.name !== "InvalidModificationError") throw err
+    }
   }
 }
 
@@ -4468,7 +4475,9 @@ define("drawer-viewport", {
     drawerSwipeBegin(viewport, event.clientX, event.clientY, event.timeStamp, event.pointerId, false)
     try {
       drawerParts(viewport).popup.setPointerCapture(event.pointerId)
-    } catch {}
+    } catch (err) {
+      if (err?.name !== "NotFoundError" && err?.name !== "InvalidStateError") throw err
+    }
   },
   pointermove(event, viewport) {
     if (drawerPending.get(viewport) === event.pointerId && !drawerSwipes.has(viewport)) {
@@ -4481,7 +4490,9 @@ define("drawer-viewport", {
       drawerSwipeBegin(viewport, event.clientX, event.clientY, event.timeStamp, event.pointerId, false)
       try {
         drawerParts(viewport).popup.setPointerCapture(event.pointerId)
-      } catch {}
+      } catch (err) {
+        if (err?.name !== "NotFoundError" && err?.name !== "InvalidStateError") throw err
+      }
     }
     const swipe = drawerSwipes.get(viewport)
     if (!swipe || swipe.touch || swipe.id !== event.pointerId) return
@@ -6931,7 +6942,9 @@ define("toast", {
     toastSwipeStyle(record)
     try {
       el.setPointerCapture(event.pointerId)
-    } catch {}
+    } catch (err) {
+      if (err?.name !== "NotFoundError" && err?.name !== "InvalidStateError") throw err
+    }
   },
   pointermove(event, el) {
     const record = toastElements.get(el)
@@ -7664,12 +7677,7 @@ export function tableSort(head, dir) {
       const k = v === null ? null : kind === "number" ? tableNumber(v, lang) : kind === "date" ? tableDate(v, lang) : v
       return [row, k === null || Number.isNaN(k) ? null : k]
     }))
-    let text
-    try {
-      text = new Intl.Collator(lang, { numeric: true, sensitivity: "base" })
-    } catch {
-      text = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" })
-    }
+    const text = withLocale(lang, l => new Intl.Collator(l, { numeric: true, sensitivity: "base" }))
     const sign = dir === "descending" ? -1 : 1
     rows.sort((a, b) => {
       const order = tableRowOrder.get(a) - tableRowOrder.get(b)
@@ -7683,16 +7691,8 @@ export function tableSort(head, dir) {
   }
 }
 
-function tableLocale(lang, make) {
-  try {
-    return make(lang)
-  } catch {
-    return make(undefined)
-  }
-}
-
 function tableSeparators(lang) {
-  const parts = tableLocale(lang, l => new Intl.NumberFormat(l)).formatToParts(-12345.6)
+  const parts = withLocale(lang, l => new Intl.NumberFormat(l)).formatToParts(-12345.6)
   return [parts.find(p => p.type === "group")?.value ?? ",", parts.find(p => p.type === "decimal")?.value ?? "."]
 }
 
@@ -7715,7 +7715,7 @@ function tableDate(value, lang) {
   if (/^\d{4}-\d{2}-\d{2}/.test(value)) return Date.parse(value)
   const nums = value.match(/\d+/g)
   if (!nums || nums.length < 3) return Date.parse(value)
-  const order = tableLocale(lang, l => new Intl.DateTimeFormat(l)).formatToParts(new Date(2001, 10, 22)).map(p => p.type).filter(t => t === "day" || t === "month" || t === "year")
+  const order = withLocale(lang, l => new Intl.DateTimeFormat(l)).formatToParts(new Date(2001, 10, 22)).map(p => p.type).filter(t => t === "day" || t === "month" || t === "year")
   const at = Object.fromEntries(order.map((t, i) => [t, Number(nums[i])]))
   const year = at.year < 100 ? 2000 + at.year : at.year
   return Date.UTC(year, at.month - 1, at.day, ...nums.slice(3, 6).map(Number))
@@ -7727,12 +7727,7 @@ const progressWatch = new MutationObserver(records => {
 })
 
 function progressPercent(el, ratio) {
-  const options = { style: "percent" }
-  try {
-    return new Intl.NumberFormat(el.closest("[lang]")?.getAttribute("lang") || undefined, options).format(ratio)
-  } catch {
-    return new Intl.NumberFormat(undefined, options).format(ratio)
-  }
+  return withLocale(el.closest("[lang]")?.getAttribute("lang") || undefined, l => new Intl.NumberFormat(l, { style: "percent" })).format(ratio)
 }
 
 function progressRender(el) {
@@ -10383,11 +10378,7 @@ function calendarFormatter(lang, kind) {
   let formatter = calendarFormatters.get(key)
   if (!formatter) {
     const options = { ...calendarFormatOptions[kind], calendar: "gregory" }
-    try {
-      formatter = new Intl.DateTimeFormat(lang, options)
-    } catch {
-      formatter = new Intl.DateTimeFormat("en", options)
-    }
+    formatter = withLocale(lang, l => new Intl.DateTimeFormat(l, options), "en")
     calendarFormatters.set(key, formatter)
   }
   return formatter
@@ -10401,11 +10392,7 @@ function calendarNumber(s, value) {
   const key = `${s.lang}|number`
   let formatter = calendarFormatters.get(key)
   if (!formatter) {
-    try {
-      formatter = new Intl.NumberFormat(s.lang, { useGrouping: false })
-    } catch {
-      formatter = new Intl.NumberFormat("en", { useGrouping: false })
-    }
+    formatter = withLocale(s.lang, l => new Intl.NumberFormat(l, { useGrouping: false }), "en")
     calendarFormatters.set(key, formatter)
   }
   return formatter.format(value)

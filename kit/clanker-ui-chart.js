@@ -501,8 +501,9 @@ function chartLocale(o) {
   if (o.locale != null) return o.locale
   try {
     return Intl.getCanonicalLocales(document.documentElement.lang || [])[0]
-  } catch {
-    return undefined
+  } catch (err) {
+    if (err instanceof RangeError) return undefined
+    throw err
   }
 }
 

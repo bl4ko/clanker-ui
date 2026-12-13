@@ -90,9 +90,14 @@
       }
     }
     const sheet = s => {
+      let rules
       try {
-        walk(s.cssRules)
-      } catch {}
+        rules = s.cssRules
+      } catch (err) {
+        if (err?.name === "SecurityError") return
+        throw err
+      }
+      walk(rules)
     }
     for (const s of [...document.styleSheets, ...document.adoptedStyleSheets]) sheet(s)
     return names
